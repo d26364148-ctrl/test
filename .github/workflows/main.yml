@@ -88,13 +88,15 @@ jobs:
 
           make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 $DEFCONFIG
           make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 modules_prepare
-          make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 M="$GITHUB_WORKSPACE/test_module" modules
+          make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 M=../test_module modules
 
-          strings out/test_module/hello_test.ko | grep vermagic || true
+          KO_FILE=$(find out -name "hello_test.ko" | head -n 1)
+          echo "=== ARQUIVO GERADO: $KO_FILE ==="
+          strings "$KO_FILE" | grep vermagic || true
 
       - name: Upload Compiled .ko Artifact
         uses: actions/upload-artifact@v4
         with:
           name: moto-g30-official-clang-module
-          path: kernel_src/out/test_module/*.ko
+          path: kernel_src/out/**/hello_test.ko
           if-no-files-found: error
